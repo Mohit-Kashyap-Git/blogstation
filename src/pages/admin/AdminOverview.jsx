@@ -2,10 +2,12 @@ import ErrorState from '../../components/ui/ErrorState'
 import StatCard from '../../components/ui/StatCard'
 import { useAsync } from '../../hooks/useAsync'
 import { getAdminStats } from '../../services/adminService'
+import { getUserCount } from '../../services/adminApi'
 
 function AdminOverview() {
   // getAdminStats is a module-level function, so its identity is stable.
   const { data: stats, isLoading, error, retry } = useAsync(getAdminStats)
+  const { data: userCount, isLoading: usersLoading } = useAsync(getUserCount)
   const show = (value) => (isLoading ? '...' : (value ?? '–'))
 
   return (
@@ -17,11 +19,12 @@ function AdminOverview() {
         {error ? (
           <ErrorState title="Couldn't load statistics" message={error} onRetry={retry} />
         ) : (
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
             <StatCard to="/admin/posts" label="Total posts" value={show(stats?.total)} />
             <StatCard to="/admin/posts?status=published" label="Published" value={show(stats?.published)} />
             <StatCard to="/admin/posts?status=draft" label="Drafts (all authors)" value={show(stats?.draft)} />
             <StatCard to="/admin/categories" label="Categories" value={show(stats?.categories)} />
+            <StatCard label="Users" value={usersLoading ? '...' : (userCount ?? '–')} />
           </div>
         )}
       </div>

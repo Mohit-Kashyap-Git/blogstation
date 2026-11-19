@@ -7,6 +7,7 @@ export function getAuthErrorMessage(error) {
 
   return getErrorMessage(error, {
     user_session_already_exists: 'You are already logged in.',
+    user_blocked: 'This account has been suspended.',
     401: 'Invalid email or password.',
     409: 'An account with this email already exists.',
   })

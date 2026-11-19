@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import Button from './Button'
 
-function ConfirmDialog({ open, title, description, confirmLabel = 'Confirm', isLoading = false, onConfirm, onCancel }) {
+function ConfirmDialog({ open, title, description, confirmLabel = 'Confirm', busyLabel = 'Deleting...', isLoading = false, onConfirm, onCancel }) {
   const dialogRef = useRef(null)
 
   useEffect(() => {
@@ -31,7 +31,7 @@ function ConfirmDialog({ open, title, description, confirmLabel = 'Confirm', isL
         <div className="mt-6 flex justify-end gap-3">
           <Button variant="secondary" onClick={cancel} disabled={isLoading}>Cancel</Button>
           <Button variant="danger" onClick={onConfirm} disabled={isLoading}>
-            {isLoading ? 'Deleting...' : confirmLabel}
+            {isLoading ? busyLabel : confirmLabel}
           </Button>
         </div>
       </div>
