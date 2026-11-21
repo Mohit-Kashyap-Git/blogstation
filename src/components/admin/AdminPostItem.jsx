@@ -2,7 +2,7 @@ import Button from '../ui/Button'
 import StatusBadge from '../ui/StatusBadge'
 import { formatDate } from '../../utils/formatDate'
 
-function AdminPostItem({ post, categoryName, isBusy, onDelete }) {
+function AdminPostItem({ post, categoryName, isBusy, onUnpublish, onDelete }) {
   const isPublished = post.status === 'published'
 
   return (
@@ -22,6 +22,11 @@ function AdminPostItem({ post, categoryName, isBusy, onDelete }) {
         <div className="flex flex-wrap gap-2">
           <Button to={`/admin/posts/${post.$id}/edit`} variant="secondary" size="sm">Edit</Button>
           {isPublished && <Button to={`/blogs/${post.slug}`} variant="ghost" size="sm">View</Button>}
+          {isPublished && (
+            <Button variant="secondary" size="sm" disabled={isBusy} onClick={() => onUnpublish(post)}>
+              Unpublish
+            </Button>
+          )}
           <Button variant="dangerGhost" size="sm" disabled={isBusy} onClick={() => onDelete(post)}>
             Delete
           </Button>

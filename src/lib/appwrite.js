@@ -1,4 +1,4 @@
-import { Client, Account, Storage, TablesDB } from 'appwrite'
+import { Client, Account, Functions, Storage, TablesDB } from 'appwrite'
 
 const endpoint = import.meta.env.VITE_APPWRITE_ENDPOINT
 const projectId = import.meta.env.VITE_APPWRITE_PROJECT_ID
@@ -8,6 +8,7 @@ export const appwriteConfig = {
   postsTableId: import.meta.env.VITE_APPWRITE_POSTS_TABLE_ID,
   categoriesTableId: import.meta.env.VITE_APPWRITE_CATEGORIES_TABLE_ID,
   coversBucketId: import.meta.env.VITE_APPWRITE_COVERS_BUCKET_ID,
+  adminFunctionId: import.meta.env.VITE_APPWRITE_ADMIN_FUNCTION_ID,
 }
 
 const required = { endpoint, projectId, ...appwriteConfig }
@@ -26,3 +27,4 @@ export const client = new Client().setEndpoint(endpoint).setProject(projectId)
 export const account = new Account(client)
 export const tablesDB = new TablesDB(client)
 export const storage = new Storage(client)
+export const functions = new Functions(client)

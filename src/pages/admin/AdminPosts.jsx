@@ -12,7 +12,9 @@ import { useAdminPosts } from '../../hooks/useAdminPosts'
 import { useCategories } from '../../hooks/useCategories'
 import { useSessionExpiry } from '../../hooks/useSessionExpiry'
 import { useToast } from '../../hooks/useToast'
+import { unpublishPost } from '../../services/adminApi'
 import { deletePost } from '../../services/postService'
+import { getAdminErrorMessage } from '../../utils/adminErrors'
 import { ADMIN_POSTS_PER_PAGE } from '../../utils/constants'
 import { getPostErrorMessage } from '../../utils/postErrors'
 
@@ -21,6 +23,24 @@ const STATUS_FILTERS = [
   { value: 'published', label: 'Published' },
   { value: 'draft', label: 'Drafts' },
 ]
+
+// Text for the shared confirmation dialog, per action.
+const DIALOGS = {
+  delete: {
+    title: 'Delete this post?',
+    confirmLabel: 'Delete',
+    busyLabel: 'Deleting...',
+    description: (post) =>
+      `"${post.title}" by ${post.authorName} will be permanently deleted. This can't be undone.`,
+  },
+  unpublish: {
+    title: 'Unpublish this post?',
+    confirmLabel: 'Unpublish',
+    busyLabel: 'Unpublishing...',
+    description: (post) =>
+      `"${post.title}" will go offline and become a private draft. Its author can still see it and can publish it again.`,
+  },
+}
 
 function AdminPosts() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -40,10 +60,11 @@ function AdminPosts() {
   })
 
   const [busyId, setBusyId] = useState(null)
-  const [postToDelete, setPostToDelete] = useState(null)
+  const [pending, setPending] = useState(null) // { kind: 'delete' | 'unpublish', post }
 
   const categoryNames = Object.fromEntries(categories.map((c) => [c.slug, c.name]))
   const totalPages = Math.max(1, Math.ceil(total / ADMIN_POSTS_PER_PAGE))
+  const dialog = DIALOGS[pending?.kind ?? 'delete']
 
   // Changing the search or filter sends you back to page 1.
   function updateParams(changes) {
@@ -66,19 +87,26 @@ function AdminPosts() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  async function handleConfirmDelete() {
-    const post = postToDelete
+  async function handleConfirm() {
+    const { kind, post } = pending
     setBusyId(post.$id)
     try {
-      await deletePost(post)
-      toast.success('Post deleted.')
-      retry() // refetch, so the counts and pagination stay correct
+      if (kind === 'delete') {
+        await deletePost(post)
+        toast.success('Post deleted.')
+      } else {
+        await unpublishPost(post.$id)
+        toast.success('Post unpublished.')
+      }
+      retry() // refetch, so the counts, filters and pagination stay correct
     } catch (err) {
       console.error(err)
-      if (!(await handleSessionError(err))) toast.error(getPostErrorMessage(err))
+      if (!(await handleSessionError(err))) {
+        toast.error(kind === 'delete' ? getPostErrorMessage(err) : getAdminErrorMessage(err))
+      }
     } finally {
       setBusyId(null)
-      setPostToDelete(null)
+      setPending(null)
     }
   }
 
@@ -111,7 +139,8 @@ function AdminPosts() {
               post={post}
               categoryName={categoryNames[post.categorySlug]}
               isBusy={busyId === post.$id}
-              onDelete={setPostToDelete}
+              onUnpublish={(target) => setPending({ kind: 'unpublish', post: target })}
+              onDelete={(target) => setPending({ kind: 'delete', post: target })}
             />
           ))}
         </ul>
@@ -158,13 +187,14 @@ function AdminPosts() {
       <div className="mt-4">{renderResults()}</div>
 
       <ConfirmDialog
-        open={postToDelete !== null}
-        title="Delete this post?"
-        description={`"${postToDelete?.title ?? ''}" by ${postToDelete?.authorName ?? ''} will be permanently deleted. This can't be undone.`}
-        confirmLabel="Delete"
-        isLoading={postToDelete !== null && busyId === postToDelete.$id}
-        onConfirm={handleConfirmDelete}
-        onCancel={() => setPostToDelete(null)}
+        open={pending !== null}
+        title={dialog.title}
+        description={pending ? dialog.description(pending.post) : ''}
+        confirmLabel={dialog.confirmLabel}
+        busyLabel={dialog.busyLabel}
+        isLoading={pending !== null && busyId === pending.post.$id}
+        onConfirm={handleConfirm}
+        onCancel={() => setPending(null)}
       />
     </div>
   )
