@@ -1,25 +1,22 @@
+import { lazy } from 'react'
 import { Route, Routes } from 'react-router'
-import MainLayout from '../layouts/MainLayout'
 import AuthLayout from '../layouts/AuthLayout'
-import ProtectedRoute from './ProtectedRoute'
-import GuestRoute from './GuestRoute'
-import Home from '../pages/Home'
-import Blogs from '../pages/Blogs'
+import MainLayout from '../layouts/MainLayout'
 import BlogDetail from '../pages/BlogDetail'
-import Dashboard from '../pages/Dashboard'
+import Blogs from '../pages/Blogs'
+import Home from '../pages/Home'
 import Login from '../pages/Login'
-import Register from '../pages/Register'
 import NotFound from '../pages/NotFound'
-import CreatePost from '../pages/CreatePost'
-import EditPost from '../pages/EditPost'
-import Profile from '../pages/Profile'
+import Register from '../pages/Register'
 import AdminRoute from './AdminRoute'
-import AdminLayout from '../layouts/AdminLayout'
-import AdminOverview from '../pages/admin/AdminOverview'
-import AdminPosts from '../pages/admin/AdminPosts'
-import AdminEditPost from '../pages/admin/AdminEditPost'
-import AdminCategories from '../pages/admin/AdminCategories'
-import AdminUsers from '../pages/admin/AdminUsers'
+import GuestRoute from './GuestRoute'
+import ProtectedRoute from './ProtectedRoute'
+
+// Pages for logged-in users load on demand, so visitors who only read don't download them.
+const Dashboard = lazy(() => import('../pages/Dashboard'))
+const Profile = lazy(() => import('../pages/Profile'))
+const CreatePost = lazy(() => import('../pages/CreatePost'))
+const EditPost = lazy(() => import('../pages/EditPost'))
 
 function AppRoutes() {
   return (
@@ -31,18 +28,10 @@ function AppRoutes() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="dashboard" element={<Dashboard />} />
+          <Route path="profile" element={<Profile />} />
           <Route path="posts/new" element={<CreatePost />} />
           <Route path="posts/:postId/edit" element={<EditPost />} />
-          <Route path="profile" element={<Profile />} />
-          <Route path="admin" element={<AdminRoute />}>
-            <Route element={<AdminLayout />}>
-              <Route index element={<AdminOverview />} />
-              <Route path="posts" element={<AdminPosts />} />
-              <Route path="posts/:postId/edit" element={<AdminEditPost />} />
-              <Route path="categories" element={<AdminCategories />} />
-              <Route path="users" element={<AdminUsers />} />
-            </Route>
-          </Route>
+          <Route path="admin/*" element={<AdminRoute />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />

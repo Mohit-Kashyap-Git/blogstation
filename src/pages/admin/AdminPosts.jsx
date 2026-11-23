@@ -17,6 +17,7 @@ import { deletePost } from '../../services/postService'
 import { getAdminErrorMessage } from '../../utils/adminErrors'
 import { ADMIN_POSTS_PER_PAGE } from '../../utils/constants'
 import { getPostErrorMessage } from '../../utils/postErrors'
+import { usePageTitle } from '../../hooks/usePageTitle'
 
 const STATUS_FILTERS = [
   { value: '', label: 'All' },
@@ -43,6 +44,7 @@ const DIALOGS = {
 }
 
 function AdminPosts() {
+  usePageTitle('Admin: Posts')
   const [searchParams, setSearchParams] = useSearchParams()
   const query = searchParams.get('q') ?? ''
   const rawStatus = searchParams.get('status')

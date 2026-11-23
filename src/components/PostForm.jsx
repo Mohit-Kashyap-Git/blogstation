@@ -1,51 +1,84 @@
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import Alert from './ui/Alert'
 import Button from './ui/Button'
+import CoverImageField from './CoverImageField'
 import Input from './ui/Input'
 import Select from './ui/Select'
 import Textarea from './ui/Textarea'
-import { useRef, useState } from 'react'
-import CoverImageField from './CoverImageField'
 import { maxLengthRule, postLimits } from '../utils/validation'
 
 const emptyValues = { title: '', categorySlug: '', excerpt: '', content: '' }
 
-// onSubmit(values, status) where status is 'draft' or 'published'.
-function PostForm({ categories, defaultValues = emptyValues, onSubmit, error, currentStatus = 'draft', existingCoverUrl = null, mode = 'author' }) {
-  // Which button was clicked. Publishing has stricter rules than saving a draft.
+// Fields that must be filled in before a post can go public.
+const PUBLISH_REQUIREMENTS = [
+  ['categorySlug', 'Choose a category to publish'],
+  ['excerpt', 'Write an excerpt to publish'],
+  ['content', 'Write some content to publish'],
+]
+
+// onSubmit(values, status, cover) where status is 'draft' or 'published'.
+// mode="moderator" is for admins: one "Save changes" button, no cover field,
+// and the post keeps its current status.
+function PostForm({
+  categories,
+  defaultValues = emptyValues,
+  onSubmit,
+  error,
+  currentStatus = 'draft',
+  existingCoverUrl = null,
+  mode = 'author',
+}) {
   const isModerator = mode === 'moderator'
-  const intentRef = useRef(isModerator ? currentStatus : 'draft')
+  const isPublished = currentStatus === 'published'
+
   const [cover, setCover] = useState({ file: null, remove: false })
+  const [pendingStatus, setPendingStatus] = useState(null) // which button is working
 
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm({ defaultValues, mode: 'onTouched' })
 
-  const isPublished = currentStatus === 'published'
+  // Builds the click handler for a button that saves the post with `status`.
+  // Drafts only need a title. Publishing also needs everything in PUBLISH_REQUIREMENTS.
+  function submitAs(status) {
+    return handleSubmit(async (values) => {
+      if (status === 'published') {
+        const missing = PUBLISH_REQUIREMENTS.filter(([field]) => !values[field])
+        if (missing.length > 0) {
+          missing.forEach(([field, message], index) =>
+            setError(field, { message }, { shouldFocus: index === 0 })
+          )
+          return
+        }
+      }
+
+      setPendingStatus(status)
+      try {
+        await onSubmit(values, status, cover)
+      } finally {
+        setPendingStatus(null)
+      }
+    })
+  }
+
   const draftLabel = isPublished ? 'Move to drafts' : 'Save draft'
   const draftBusyLabel = isPublished ? 'Moving...' : 'Saving...'
   const publishLabel = isPublished ? 'Save changes' : 'Publish'
   const publishBusyLabel = isPublished ? 'Saving...' : 'Publishing...'
 
-  // Required only when publishing, so half-written drafts can still be saved.
-  const requiredToPublish = (message) => (value) =>
-    intentRef.current !== 'published' || value.trim() !== '' || message
-
   return (
-    <form
-      onSubmit={handleSubmit((values) => onSubmit(values, intentRef.current, cover))}
-      noValidate
-      className="space-y-5"
-    >
+    // No submit button exists, so Enter in the title could still submit implicitly.
+    // We block that, so a post can never be published by accident.
+    <form onSubmit={(event) => event.preventDefault()} noValidate className="space-y-5">
       {error && <Alert>{error}</Alert>}
 
       <Input
         label="Title"
         type="text"
-        // Enter in the title must not submit, or it could publish by accident.
-        onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
         error={errors.title?.message}
         {...register('title', {
           setValueAs: (value) => value.trim(),
@@ -54,11 +87,7 @@ function PostForm({ categories, defaultValues = emptyValues, onSubmit, error, cu
         })}
       />
 
-      <Select
-        label="Category"
-        error={errors.categorySlug?.message}
-        {...register('categorySlug', { validate: requiredToPublish('Choose a category to publish') })}
-      >
+      <Select label="Category" error={errors.categorySlug?.message} {...register('categorySlug')}>
         <option value="">Select a category</option>
         {categories.map((category) => (
           <option key={category.slug} value={category.slug}>
@@ -77,7 +106,6 @@ function PostForm({ categories, defaultValues = emptyValues, onSubmit, error, cu
         {...register('excerpt', {
           setValueAs: (value) => value.trim(),
           maxLength: maxLengthRule(postLimits.excerpt, 'Excerpt'),
-          validate: requiredToPublish('Write an excerpt to publish'),
         })}
       />
 
@@ -89,31 +117,21 @@ function PostForm({ categories, defaultValues = emptyValues, onSubmit, error, cu
         {...register('content', {
           setValueAs: (value) => value.trim(),
           maxLength: maxLengthRule(postLimits.content, 'Content'),
-          validate: requiredToPublish('Write some content to publish'),
         })}
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
         {isModerator ? (
-          <Button type="submit" disabled={isSubmitting}>
+          <Button disabled={isSubmitting} onClick={submitAs(currentStatus)}>
             {isSubmitting ? 'Saving...' : 'Save changes'}
           </Button>
         ) : (
           <>
-            <Button
-              type="submit"
-              variant="secondary"
-              disabled={isSubmitting}
-              onClick={() => (intentRef.current = 'draft')}
-            >
-              {isSubmitting && intentRef.current === 'draft' ? draftBusyLabel : draftLabel}
+            <Button variant="secondary" disabled={isSubmitting} onClick={submitAs('draft')}>
+              {pendingStatus === 'draft' ? draftBusyLabel : draftLabel}
             </Button>
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              onClick={() => (intentRef.current = 'published')}
-            >
-              {isSubmitting && intentRef.current === 'published' ? publishBusyLabel : publishLabel}
+            <Button disabled={isSubmitting} onClick={submitAs('published')}>
+              {pendingStatus === 'published' ? publishBusyLabel : publishLabel}
             </Button>
           </>
         )}

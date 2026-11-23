@@ -10,6 +10,7 @@ import { usePublishedPosts } from '../hooks/usePublishedPosts'
 import { POSTS_PER_PAGE } from '../utils/constants'
 import { toCardData } from '../utils/postMapper'
 import ErrorState from '../components/ui/ErrorState'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const chipBase =
   'rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-indigo-500'
@@ -18,6 +19,7 @@ const chipIdle =
   'border-slate-300 hover:border-indigo-500 hover:text-indigo-600 dark:border-slate-700 dark:hover:border-indigo-400 dark:hover:text-indigo-400'
 
 function Blogs() {
+  usePageTitle('All blogs')
   // The URL is the source of truth, so filtered pages can be shared and bookmarked.
   const [searchParams, setSearchParams] = useSearchParams()
   const query = searchParams.get('q') ?? ''

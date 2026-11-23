@@ -17,8 +17,10 @@ import {
 } from '../../services/adminService'
 import { getCategoryErrorMessage } from '../../utils/categoryErrors'
 import { slugify } from '../../utils/slug'
+import { usePageTitle } from '../../hooks/usePageTitle'
 
 function AdminCategories() {
+  usePageTitle('Admin: Categories')
   const toast = useToast()
   const handleSessionError = useSessionExpiry()
   const { data, isLoading, error, retry } = useAsync(getAdminCategories)

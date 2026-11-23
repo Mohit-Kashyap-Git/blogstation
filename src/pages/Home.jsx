@@ -11,8 +11,10 @@ import { useCategories } from '../hooks/useCategories'
 import { usePublishedPosts } from '../hooks/usePublishedPosts'
 import { toCardData } from '../utils/postMapper'
 import ErrorState from '../components/ui/ErrorState'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 function Home() {
+  usePageTitle()
   const { categories } = useCategories()
   const { posts, isLoading, error, retry } = usePublishedPosts({ page: 1, pageSize: 6 })
 

@@ -1,5 +1,6 @@
 import { forwardRef, useId } from 'react'
-import FormField, { controlClass } from './FormField'
+import FormField from './FormField'
+import { controlClass } from '../../utils/formStyles'
 
 const Input = forwardRef(function Input({ label, error, hint, ...props }, ref) {
   const id = useId()

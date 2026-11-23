@@ -6,8 +6,10 @@ import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import { registerUser } from '../features/auth/authSlice'
 import { confirmPasswordRules, emailRules, nameRules, newPasswordRules } from '../utils/validation'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 function Register() {
+  usePageTitle('Create an account')
   const dispatch = useDispatch()
 
   const {

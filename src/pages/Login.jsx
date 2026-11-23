@@ -6,8 +6,10 @@ import Button from '../components/ui/Button'
 import Input from '../components/ui/Input'
 import { loginUser } from '../features/auth/authSlice'
 import { emailRules } from '../utils/validation'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 function Login() {
+  usePageTitle('Log in')
   const dispatch = useDispatch()
 
   const {

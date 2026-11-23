@@ -15,8 +15,10 @@ import { useToast } from '../../hooks/useToast'
 import { setUserBlocked } from '../../services/adminApi'
 import { getAdminErrorMessage } from '../../utils/adminErrors'
 import { USERS_PER_PAGE } from '../../utils/constants'
+import { usePageTitle } from '../../hooks/usePageTitle'
 
 function AdminUsers() {
+  usePageTitle('Admin: Users')
   const [searchParams, setSearchParams] = useSearchParams()
   const query = searchParams.get('q') ?? ''
   const page = Math.max(1, parseInt(searchParams.get('page'), 10) || 1)

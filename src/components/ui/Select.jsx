@@ -1,5 +1,6 @@
 import { forwardRef, useId } from 'react'
-import FormField, { controlClass } from './FormField'
+import FormField from './FormField'
+import { controlClass } from '../../utils/formStyles'
 
 // Pass <option> elements as children.
 const Select = forwardRef(function Select({ label, error, hint, children, ...props }, ref) {

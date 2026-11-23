@@ -16,8 +16,10 @@ import { getOwnPost, updatePost } from '../services/postService'
 import { getCoverUrl } from '../services/storageService'
 import { getPostErrorMessage } from '../utils/postErrors'
 import { getSaveMessage } from '../utils/postRules'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 function EditPost() {
+  usePageTitle('Edit post')
   const { postId } = useParams()
   const user = useSelector(selectUser)
   const navigate = useNavigate()

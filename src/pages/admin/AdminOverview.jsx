@@ -3,8 +3,10 @@ import StatCard from '../../components/ui/StatCard'
 import { useAsync } from '../../hooks/useAsync'
 import { getAdminStats } from '../../services/adminService'
 import { getUserCount } from '../../services/adminApi'
+import { usePageTitle } from '../../hooks/usePageTitle'
 
 function AdminOverview() {
+  usePageTitle('Admin')
   // getAdminStats is a module-level function, so its identity is stable.
   const { data: stats, isLoading, error, retry } = useAsync(getAdminStats)
   const { data: userCount, isLoading: usersLoading } = useAsync(getUserCount)

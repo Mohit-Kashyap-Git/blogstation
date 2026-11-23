@@ -1,7 +1,9 @@
 import Container from '../components/ui/Container'
 import Button from '../components/ui/Button'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 function NotFound() {
+  usePageTitle('Page not found')
   return (
     <Container className="py-24 text-center">
       <p className="text-sm font-semibold text-indigo-600 dark:text-indigo-400">404</p>

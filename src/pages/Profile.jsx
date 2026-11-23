@@ -7,9 +7,11 @@ import { selectUser } from '../features/auth/authSlice'
 import { useMyPostCounts } from '../hooks/useMyPostCounts'
 import { formatDate } from '../utils/formatDate'
 import StatCard from '../components/ui/StatCard'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 
 function Profile() {
+  usePageTitle('Profile')
   const user = useSelector(selectUser)
   const { counts, isLoading, error } = useMyPostCounts(user.id)
 

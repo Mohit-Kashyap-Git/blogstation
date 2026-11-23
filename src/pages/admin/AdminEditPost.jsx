@@ -12,8 +12,10 @@ import { useToast } from '../../hooks/useToast'
 import { getPostForAdmin } from '../../services/adminService'
 import { updatePost } from '../../services/postService'
 import { getPostErrorMessage } from '../../utils/postErrors'
+import { usePageTitle } from '../../hooks/usePageTitle'
 
 function AdminEditPost() {
+  usePageTitle('Admin: Edit post')
   const { postId } = useParams()
   const navigate = useNavigate()
   const toast = useToast()

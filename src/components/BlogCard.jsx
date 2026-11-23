@@ -4,13 +4,20 @@ import { formatDate } from '../utils/formatDate'
 import { getGradient } from '../utils/getGradient'
 
 
-function BlogCard({ post }) {
+function BlogCard({ post, priority = false }) {
   const { id, slug, title, excerpt, category, author, date, coverImage } = post
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-shadow hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
       {coverImage ? (
-        <img src={coverImage} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+        <img
+          src={coverImage}
+          alt=""
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
+          decoding="async"
+          className="aspect-video w-full object-cover"
+        />
       ) : (
         <div className={`aspect-video w-full bg-linear-to-br ${getGradient(id)}`} aria-hidden="true" />
       )}

@@ -15,8 +15,10 @@ import { useToast } from '../hooks/useToast'
 import { getSaveMessage } from '../utils/postRules'
 import ErrorState from '../components/ui/ErrorState'
 import { useSessionExpiry } from '../hooks/useSessionExpiry'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 function Dashboard() {
+  usePageTitle('My blogs')
   const user = useSelector(selectUser)
   const { posts, setPosts, isLoading, error, reload } = useMyPosts(user.id)
   const { categories } = useCategories()

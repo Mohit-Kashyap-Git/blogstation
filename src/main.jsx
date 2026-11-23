@@ -5,12 +5,15 @@ import { store } from './app/store'
 import './index.css'
 import App from './App.jsx'
 import { BrowserRouter } from 'react-router'
+import ErrorBoundary from './components/ErrorBoundary'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>
       <BrowserRouter>
-        <App />
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
       </BrowserRouter>
     </Provider>
   </StrictMode>

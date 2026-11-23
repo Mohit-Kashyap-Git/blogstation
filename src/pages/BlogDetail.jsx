@@ -11,11 +11,13 @@ import { getGradient } from '../utils/getGradient'
 import { estimateReadTime } from '../utils/readTime'
 import { getCoverUrl } from '../services/storageService'
 import ErrorState from '../components/ui/ErrorState'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 function BlogDetail() {
   const { slug } = useParams()
   const { post, isLoading, error, retry } = usePublishedPost(slug)
   const { categories } = useCategories()
+  usePageTitle(post?.title)
 
   if (isLoading) return <PageLoader />
 
@@ -77,6 +79,8 @@ function BlogDetail() {
           <img
             src={getCoverUrl(post.coverImageId)}
             alt=""
+            fetchPriority="high"
+            decoding="async"
             className="mt-8 aspect-video w-full rounded-xl object-cover"
           />
         ) : (

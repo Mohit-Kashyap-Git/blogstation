@@ -11,8 +11,10 @@ import { createPost } from '../services/postService'
 import { getPostErrorMessage } from '../utils/postErrors'
 import { useToast } from '../hooks/useToast'
 import { getSaveMessage } from '../utils/postRules'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 function CreatePost() {
+  usePageTitle('Write a post')
   const user = useSelector(selectUser)
   const navigate = useNavigate()
   const toast = useToast()

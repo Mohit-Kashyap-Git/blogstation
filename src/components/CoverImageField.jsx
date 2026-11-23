@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Button from './ui/Button'
-import { COVER_ACCEPT, validateCoverFile } from '../utils/coverImage'
+import { COVER_ACCEPT, COVER_MAX_INPUT_BYTES, validateCoverFile } from '../utils/coverImage'
+import { prepareCoverImage } from '../utils/resizeImage'
 
 // Reports changes to the parent as onChange({ file, remove }).
 function CoverImageField({ existingUrl = null, onChange }) {
@@ -8,6 +9,7 @@ function CoverImageField({ existingUrl = null, onChange }) {
   const previewRef = useRef(null) // the current blob: URL, so we can free it
   const [preview, setPreview] = useState(null)
   const [existingRemoved, setExistingRemoved] = useState(false)
+  const [isProcessing, setIsProcessing] = useState(false)
   const [error, setError] = useState(null)
 
   // Free the preview's memory when the component goes away.
@@ -24,20 +26,35 @@ function CoverImageField({ existingUrl = null, onChange }) {
     setPreview(url)
   }
 
-  function handleSelect(event) {
+  async function handleSelect(event) {
     const file = event.target.files[0]
     event.target.value = '' // lets the user pick the same file again later
     if (!file) return
 
-    const validationError = validateCoverFile(file)
-    if (validationError) {
-      setError(validationError)
+    // Check the original loosely, then shrink it, then check the result strictly.
+    const inputError = validateCoverFile(file, COVER_MAX_INPUT_BYTES)
+    if (inputError) {
+      setError(inputError)
       return
     }
 
     setError(null)
-    replacePreview(URL.createObjectURL(file))
-    onChange({ file, remove: false })
+    setIsProcessing(true)
+    try {
+      const prepared = await prepareCoverImage(file)
+      const sizeError = validateCoverFile(prepared)
+      if (sizeError) {
+        setError(sizeError)
+        return
+      }
+      replacePreview(URL.createObjectURL(prepared))
+      onChange({ file: prepared, remove: false })
+    } catch (err) {
+      console.error(err)
+      setError('That image could not be read. Try a different file.')
+    } finally {
+      setIsProcessing(false)
+    }
   }
 
   function handleRemove() {
@@ -63,11 +80,11 @@ function CoverImageField({ existingUrl = null, onChange }) {
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <input ref={inputRef} type="file" accept={COVER_ACCEPT} onChange={handleSelect} className="hidden" tabIndex={-1} />
-        <Button variant="secondary" size="sm" onClick={() => inputRef.current.click()}>
-          {shownUrl ? 'Change image' : 'Choose image'}
+        <Button variant="secondary" size="sm" disabled={isProcessing} onClick={() => inputRef.current.click()}>
+          {isProcessing ? 'Preparing image...' : shownUrl ? 'Change image' : 'Choose image'}
         </Button>
         {shownUrl && (
-          <Button variant="dangerGhost" size="sm" onClick={handleRemove}>
+          <Button variant="dangerGhost" size="sm" disabled={isProcessing} onClick={handleRemove}>
             Remove
           </Button>
         )}
@@ -76,7 +93,9 @@ function CoverImageField({ existingUrl = null, onChange }) {
       {error ? (
         <p role="alert" className="mt-1.5 text-sm text-red-600 dark:text-red-400">{error}</p>
       ) : (
-        <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">JPG, PNG, or WebP, up to 2 MB.</p>
+        <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          JPG, PNG, or WebP. Large images are resized automatically.
+        </p>
       )}
     </div>
   )
