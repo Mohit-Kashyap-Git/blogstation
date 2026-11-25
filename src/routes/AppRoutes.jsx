@@ -11,6 +11,9 @@ import Register from '../pages/Register'
 import AdminRoute from './AdminRoute'
 import GuestRoute from './GuestRoute'
 import ProtectedRoute from './ProtectedRoute'
+import ForgotPassword from '../pages/ForgotPassword'
+import ResetPassword from '../pages/ResetPassword'
+import VerifyEmail from '../pages/VerifyEmail'
 
 // Pages for logged-in users load on demand, so visitors who only read don't download them.
 const Dashboard = lazy(() => import('../pages/Dashboard'))
@@ -41,7 +44,13 @@ function AppRoutes() {
         <Route element={<AuthLayout />}>
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
+          <Route path="forgot-password" element={<ForgotPassword />} />
         </Route>
+      </Route>
+
+      <Route element={<AuthLayout />}>
+        <Route path="reset-password" element={<ResetPassword />} />
+         <Route path="verify-email" element={<VerifyEmail />} />
       </Route>
     </Routes>
   )

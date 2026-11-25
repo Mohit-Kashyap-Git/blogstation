@@ -5,17 +5,22 @@ import PostForm from '../components/PostForm'
 import Alert from '../components/ui/Alert'
 import Container from '../components/ui/Container'
 import PageLoader from '../components/ui/PageLoader'
-import { selectUser } from '../features/auth/authSlice'
 import { useCategories } from '../hooks/useCategories'
 import { createPost } from '../services/postService'
 import { getPostErrorMessage } from '../utils/postErrors'
 import { useToast } from '../hooks/useToast'
 import { getSaveMessage } from '../utils/postRules'
 import { usePageTitle } from '../hooks/usePageTitle'
+import Button from '../components/ui/Button'
+import EmptyState from '../components/ui/EmptyState'
+import { selectIsEmailVerified, selectUser } from '../features/auth/authSlice'
+import { useResendVerification } from '../hooks/useResendVerification'
 
 function CreatePost() {
   usePageTitle('Write a post')
   const user = useSelector(selectUser)
+  const isVerified = useSelector(selectIsEmailVerified)
+  const { resend, isSending } = useResendVerification()
   const navigate = useNavigate()
   const toast = useToast()
   const { categories, isLoading, error: categoriesError } = useCategories()
@@ -31,6 +36,22 @@ function CreatePost() {
       console.error(error)
       setSubmitError(getPostErrorMessage(error))
     }
+  }
+
+  if (!isVerified) {
+    return (
+      <Container className="max-w-3xl py-12">
+        <EmptyState
+          title="Verify your email to write posts"
+          description="We sent a verification link to your email address. Open it, then refresh this page."
+          action={
+            <Button variant="secondary" disabled={isSending} onClick={resend}>
+              {isSending ? 'Sending...' : 'Resend email'}
+            </Button>
+          }
+        />
+      </Container>
+    )
   }
 
   return (

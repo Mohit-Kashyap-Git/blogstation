@@ -137,7 +137,7 @@ function Blogs() {
           )
         })}
       </div>
-
+      <h2 className="sr-only">Results</h2>
       <p className="mt-8 h-5 text-sm text-slate-500 dark:text-slate-400" aria-live="polite">
         {!isLoading && !error && `${total} ${total === 1 ? 'post' : 'posts'} found`}
       </p>

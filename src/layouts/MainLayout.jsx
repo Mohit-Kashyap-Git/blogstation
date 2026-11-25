@@ -4,6 +4,7 @@ import ErrorBoundary from '../components/ErrorBoundary'
 import Footer from '../components/Footer'
 import Navbar from '../components/Navbar'
 import PageLoader from '../components/ui/PageLoader'
+import VerifyEmailBanner from '../components/VerifyEmailBanner'
 
 function MainLayout() {
   const { pathname } = useLocation()
@@ -21,6 +22,7 @@ function MainLayout() {
         Skip to content
       </a>
       <Navbar />
+      <VerifyEmailBanner />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {/* The key resets the error boundary when the user navigates to another page. */}
         <ErrorBoundary key={pathname}>

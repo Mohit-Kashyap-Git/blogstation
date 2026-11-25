@@ -10,6 +10,7 @@ function toUser(appwriteUser) {
     email: appwriteUser.email,
     joinedAt: appwriteUser.$createdAt,
     isAdmin: appwriteUser.labels?.includes(ADMIN_LABEL) ?? false,
+    isEmailVerified: appwriteUser.emailVerification === true,
   }
 }
 
@@ -17,6 +18,8 @@ export async function register({ name, email, password }) {
   await account.create({ userId: ID.unique(), email, password, name })
   // Creating an account does not log you in, so we start a session right after.
   await account.createEmailPasswordSession({ email, password })
+  // Best effort: a failed email shouldn't undo the signup. The banner offers a resend.
+  await sendVerificationEmail().catch((error) => console.error(error))
   return toUser(await account.get())
 }
 
@@ -62,4 +65,29 @@ export async function isSessionActive() {
   } catch (error) {
     return error.code !== 401
   }
+}
+
+// Emails the user a link to /reset-password. Resolves even if no account exists
+// for this email, so the screen can't be used to find out who has an account.
+export async function requestPasswordRecovery(email) {
+  try {
+    await account.createRecovery({ email, url: `${window.location.origin}/reset-password` })
+  } catch (error) {
+    if (error.code === 404) return
+    throw error
+  }
+}
+
+export async function completePasswordRecovery({ userId, secret, password }) {
+  await account.updateRecovery({ userId, secret, password })
+}
+
+// Needs a session. Appwrite emails a link to /verify-email.
+export async function sendVerificationEmail() {
+  await account.createVerification({ url: `${window.location.origin}/verify-email` })
+}
+
+// The secret in the link is single-use.
+export async function confirmEmailVerification({ userId, secret }) {
+  await account.updateVerification({ userId, secret })
 }

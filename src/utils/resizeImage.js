@@ -1,5 +1,5 @@
-const MAX_WIDTH = 1600
-const QUALITY = 0.82
+const MAX_WIDTH = 1280
+const QUALITY = 0.8
 const SKIP_BELOW_BYTES = 300 * 1024 // already small enough, so don't recompress
 
 function canvasToBlob(canvas, type, quality) {

@@ -21,3 +21,13 @@ export function getPasswordChangeErrorMessage(error) {
     401: 'Your current password is incorrect.',
   })
 }
+
+// For the final step. A 401 here means the reset link itself is bad.
+export function getRecoveryErrorMessage(error) {
+  if (error?.code === 400) return error.message // e.g. "Password is too common"
+
+  return getErrorMessage(error, {
+    user_invalid_token: 'This reset link is invalid or has expired. Please request a new one.',
+    401: 'This reset link is invalid or has expired. Please request a new one.',
+  })
+}

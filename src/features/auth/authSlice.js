@@ -21,6 +21,8 @@ export const loginUser = createAuthThunk('auth/login', authService.login)
 export const registerUser = createAuthThunk('auth/register', authService.register)
 export const logoutUser = createAuthThunk('auth/logout', authService.logout)
 export const updateProfileName = createAuthThunk('auth/updateName', authService.updateName, getErrorMessage)
+// Re-reads the user after something changed on the server (e.g. email verified).
+export const refreshUser = createAuthThunk('auth/refresh', authService.getCurrentUser)
 
 const initialState = {
   user: null,
@@ -59,6 +61,9 @@ const authSlice = createSlice({
       .addCase(logoutUser.fulfilled, (state) => {
         state.user = null
       })
+      .addCase(refreshUser.fulfilled, (state, action) => {
+        state.user = action.payload
+      })
   },
 })
 
@@ -67,5 +72,6 @@ export const selectUser = (state) => state.auth.user
 export const selectIsAdmin = (state) => state.auth.user?.isAdmin === true
 export const selectIsAuthenticated = (state) => state.auth.user !== null
 export const selectIsInitializing = (state) => state.auth.isInitializing
+export const selectIsEmailVerified = (state) => state.auth.user?.isEmailVerified === true
 
 export default authSlice.reducer

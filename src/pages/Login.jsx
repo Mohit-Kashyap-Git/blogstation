@@ -54,6 +54,15 @@ function Login() {
           {...register('password', { required: 'Password is required' })}
         />
 
+        <div className="text-right">
+          <Link
+            to="/forgot-password"
+            className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+          >
+            Forgot password?
+          </Link>
+        </div>
+
         <Button type="submit" disabled={isSubmitting} className="w-full">
           {isSubmitting ? 'Logging in...' : 'Log in'}
         </Button>
