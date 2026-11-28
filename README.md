@@ -1,6 +1,6 @@
 # BlogStation
 
-[![CI](https://github.com/Mohit-Kashyap-Git/blogstation/actions/workflows/ci.yml/badge.svg)](https://github.com/Mohit-Kashyap-Git/blogstation/actions/workflows/ci.yml)
+
 
 A full-stack blogging platform where anyone can read, search, and discover posts, registered writers can draft and publish their own, and admins moderate the whole site. Built with React and Appwrite, with a focus on **server-enforced permissions**, clean architecture, and accessibility.
 
